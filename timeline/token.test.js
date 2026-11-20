@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import * as tok from './tokenize.js';
+import * as tok from './token.js';
 
 
 const tokenizer = new tok.Tokenizer();

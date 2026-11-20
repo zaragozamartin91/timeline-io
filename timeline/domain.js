@@ -51,9 +51,9 @@ export const ConfigType = Object.freeze({
 /**
  * Abstract timeline statement. Instantiate a concrete subclass, not this class.
  */
-export class MzStatement {
+export class BaseStatement {
   constructor() {
-    if (new.target === MzStatement) throw new TypeError('MzStatement is abstract');
+    if (new.target === BaseStatement) throw new TypeError('MzStatement is abstract');
   }
 
   /** @returns {symbol} Unique symbol identifying this statement type; each implementation must return its own */
@@ -61,7 +61,7 @@ export class MzStatement {
 }
 
 /** Statement with no content. */
-export class EmptyStatement extends MzStatement {
+export class EmptyStatement extends BaseStatement {
   /** @override */
   symbol() { return Statement.EMPTY; }
 }
@@ -69,11 +69,11 @@ export class EmptyStatement extends MzStatement {
 /** Statement composed of other statements.
  * Rendering of a full statement should result in a TimelineRow
  */
-export class FullStatement extends MzStatement {
-  /** @type {MzStatement[]} */ statements;
+export class FullStatement extends BaseStatement {
+  /** @type {BaseStatement[]} */ statements;
 
   /**
-   * @param {{statements?: MzStatement[]}} params
+   * @param {{statements?: BaseStatement[]}} params
    */
   constructor({ statements = [] } = {}) {
     super();
@@ -85,7 +85,7 @@ export class FullStatement extends MzStatement {
 }
 
 /** Statement holding a piece of text. */
-export class TextStatement extends MzStatement {
+export class TextStatement extends BaseStatement {
   /** @type {string} Text content; empty string when absent */ text;
 
   /**
@@ -101,7 +101,7 @@ export class TextStatement extends MzStatement {
 }
 
 /** Statement marking the start of a timeline, with optional text. */
-export class StartStatement extends MzStatement {
+export class StartStatement extends BaseStatement {
   /** @type {TextStatement} Optional text; empty TextStatement when absent */ text;
 
   /**
@@ -117,7 +117,7 @@ export class StartStatement extends MzStatement {
 }
 
 /** Statement holding text shown on top of an arrow. */
-export class ArrowTopTextStatement extends MzStatement {
+export class ArrowTopTextStatement extends BaseStatement {
   /** @type {TextStatement} Optional text; empty TextStatement when absent */ text;
 
   /**
@@ -133,7 +133,7 @@ export class ArrowTopTextStatement extends MzStatement {
 }
 
 /** Statement holding text shown below an arrow. */
-export class ArrowBottomTextStatement extends MzStatement {
+export class ArrowBottomTextStatement extends BaseStatement {
   /** @type {TextStatement} Optional text; empty TextStatement when absent */ text;
 
   /**
@@ -149,9 +149,9 @@ export class ArrowBottomTextStatement extends MzStatement {
 }
 
 /** Statement describing an arrow, with optional text on top and below. */
-export class ArrowStatement extends MzStatement {
-  /** @type {symbol} One of ArrowLength */ length;
-  /** @type {symbol} One of ArrowDirection */ direction;
+export class ArrowStatement extends BaseStatement {
+  /** @type {ArrowLength} One of ArrowLength */ length;
+  /** @type {ArrowDirection} One of ArrowDirection */ direction;
   /** @type {ArrowTopTextStatement} Optional; empty statement when absent */ topText;
   /** @type {ArrowBottomTextStatement} Optional; empty statement when absent */ bottomText;
 
@@ -176,7 +176,7 @@ export class ArrowStatement extends MzStatement {
 }
 
 /** Statement holding text inside a box, with optional text. */
-export class BoxStatement extends MzStatement {
+export class BoxStatement extends BaseStatement {
   /** @type {TextStatement} Optional text; empty TextStatement when absent */ text;
 
   /**
@@ -192,7 +192,7 @@ export class BoxStatement extends MzStatement {
 }
 
 /** Statement holding an optional config type. */
-export class ConfigStatement extends MzStatement {
+export class ConfigStatement extends BaseStatement {
   /** @type {symbol|null} One of ConfigType; null when absent */ configType;
 
   /**
@@ -208,7 +208,7 @@ export class ConfigStatement extends MzStatement {
 }
 
 /** Statement holding a comment value. */
-export class CommentStatement extends MzStatement {
+export class CommentStatement extends BaseStatement {
   /** @type {string} Comment value; empty string when absent */ value;
 
   /**
@@ -224,7 +224,7 @@ export class CommentStatement extends MzStatement {
 }
 
 /** Statement extending a timeline. No fields yet. */
-export class TimelineExtensionStatement extends MzStatement {
+export class TimelineExtensionStatement extends BaseStatement {
   /** @override */
   symbol() { return Statement.TIMELINE_EXTENSION; }
 }
