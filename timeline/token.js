@@ -140,6 +140,24 @@ export class Lexicon {
   success() {
     return !this.failed();
   }
+
+  static empty() {
+    return new Lexicon({ tokens: [] });
+  }
+
+  /**
+   * Returns the token at the given position in the list.
+   *
+   * @param {number} index Zero-based position of the token in `tokens`
+   * @returns {Token | null} The token at `index`, or null if out of range
+   */
+  token(index) {
+    return this.tokens[index] ?? null;
+  }
+
+  size() {
+    return this.tokens.length;
+  }
 }
 
 export class Tokenizer {

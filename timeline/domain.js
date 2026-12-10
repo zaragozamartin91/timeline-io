@@ -14,6 +14,8 @@ export const Statement = Object.freeze({
   ARROW_BOTTOM_TEXT: Symbol('ARROW_BOTTOM_TEXT_STATEMENT'),
   ARROW: Symbol('ARROW_STATEMENT'),
   BOX: Symbol('BOX_STATEMENT'),
+  END: Symbol('END_STATEMENT'),
+  ERROR: Symbol('ERROR_STATEMENT'),
 });
 
 /**
@@ -154,21 +156,30 @@ export class ArrowStatement extends BaseStatement {
   /** @type {ArrowDirection} One of ArrowDirection */ direction;
   /** @type {ArrowTopTextStatement} Optional; empty statement when absent */ topText;
   /** @type {ArrowBottomTextStatement} Optional; empty statement when absent */ bottomText;
+  /** @type {BoxStatement} Optional; empty statement when absent */ box;
 
   /**
-   * @param {{length?: symbol, direction?: symbol, topText?: ArrowTopTextStatement, bottomText?: ArrowBottomTextStatement}} params
+   * @param {{
+   * length?: ArrowLength, 
+   * direction?: ArrowDirection, 
+   * topText?: ArrowTopTextStatement, 
+   * bottomText?: ArrowBottomTextStatement,
+   * box?: BoxStatement
+   * }} params
    */
   constructor({
-    length = ArrowLength.REGULAR,
-    direction = ArrowDirection.RIGHT,
-    topText = new ArrowTopTextStatement(),
-    bottomText = new ArrowBottomTextStatement(),
+    length,
+    direction,
+    topText,
+    bottomText,
+    box
   } = {}) {
     super();
-    this.length = length;
-    this.direction = direction;
-    this.topText = topText;
-    this.bottomText = bottomText;
+    this.length = length ?? ArrowLength.REGULAR;
+    this.direction = direction ?? ArrowDirection.RIGHT;
+    this.topText = topText ?? new ArrowTopTextStatement();
+    this.bottomText = bottomText ?? new ArrowBottomTextStatement();
+    this.box = box ?? new BoxStatement();
   }
 
   /** @override */
@@ -193,14 +204,16 @@ export class BoxStatement extends BaseStatement {
 
 /** Statement holding an optional config type. */
 export class ConfigStatement extends BaseStatement {
-  /** @type {symbol|null} One of ConfigType; null when absent */ configType;
+  /** @type {ConfigType} One of ConfigType; null when absent */ configType;
+  /** @type {string} One of ConfigType; null when absent */ configValue;
 
   /**
-   * @param {{configType?: symbol|null}} params
+   * @param {{configType: ConfigType, configValue: string}} params
    */
-  constructor({ configType = null } = {}) {
+  constructor({ configType, configValue }) {
     super();
     this.configType = configType;
+    this.configValue = configValue;
   }
 
   /** @override */
@@ -227,4 +240,26 @@ export class CommentStatement extends BaseStatement {
 export class TimelineExtensionStatement extends BaseStatement {
   /** @override */
   symbol() { return Statement.TIMELINE_EXTENSION; }
+}
+
+/** Statement ending a timeline. No fields. */
+export class EndStatement extends BaseStatement {
+  /** @override */
+  symbol() { return Statement.END; }
+}
+
+/** Statement marking unparseable source. */
+export class ErrorStatement extends BaseStatement {
+  /** @type {string} Error message; empty string when absent */ message;
+
+  /**
+   * @param {{message?: string}} params
+   */
+  constructor({ message = '' } = {}) {
+    super();
+    this.message = message;
+  }
+
+  /** @override */
+  symbol() { return Statement.ERROR; }
 }
